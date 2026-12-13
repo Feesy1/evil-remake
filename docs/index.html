@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Последний вызов • Въезд в город</title>
+<title>Evil Remake • Последний рейс</title>
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#0b0f18">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
 :root{--accent:#ffcb7c;--pad:clamp(16px,3vw,42px);--size:clamp(58px,10.5vmin,88px)}
@@ -65,16 +67,148 @@ article button{width:100%;background:var(--accent);color:#151820;font-weight:650
   #walking:after{content:'A / D';align-self:center;font-size:15px;letter-spacing:2px;text-shadow:0 1px 5px #000}
 }
 </style>
+<style>
+/* Fit the visible viewport when the browser toolbar moves or the phone turns. */
+html,body{width:100%;height:100%;overscroll-behavior:none}
+#stage{height:100dvh;overflow:hidden;--l:max(var(--pad),env(safe-area-inset-left));--r:max(var(--pad),env(safe-area-inset-right));--t:max(12px,4dvh,env(safe-area-inset-top));--b:max(12px,4.5dvh,env(safe-area-inset-bottom))}
+#mission,header{top:var(--t)}
+#mission{max-width:calc(100% - var(--l) - var(--r) - 117px)}
+#walking,#useArea{bottom:var(--b)}
+#showroom .caption,#angles{left:var(--l)}
+#showroom .caption,#leave{top:var(--t)}
+#leave,#tools{right:var(--r)}
+#angles,#tools{bottom:var(--b)}
+#dialog{padding:var(--t) var(--r) var(--b) var(--l);grid-template-rows:minmax(0,1fr)}
+#dialog article{max-height:100%;max-width:100%;touch-action:pan-y}
+article *{touch-action:pan-y}
+@media(pointer:coarse){
+  #stage{--size:clamp(54px,15vmin,86px)}
+  #note{bottom:calc(var(--b) + var(--size) + 10px);font-size:clamp(13px,3.3vmin,16px);text-align:center;max-width:min(86%,550px)}
+  #walking{gap:clamp(10px,3.5vmin,22px)}
+  #walking .round:active{background:#ffcf80cc;color:#121824}
+}
+@media(orientation:portrait),(max-width:520px){
+  #tools{bottom:calc(var(--b) + 52px);left:var(--l);flex-direction:row}
+  #tools button{flex:1}
+  #angles{right:var(--r);grid-template-columns:repeat(4,minmax(0,1fr))}
+  #showroom button{padding:0 4px;min-height:42px;font-size:clamp(11px,3.5vw,14px)}
+  #leave{min-width:66px}
+  #verb{position:absolute;right:0;bottom:calc(100% + 8px);white-space:nowrap}
+  #note{bottom:calc(var(--b) + var(--size) + 44px)}
+}
+@media(max-height:400px){
+  #dialog article{padding:8px 14px}
+  #dialog p{line-height:1.28;margin-bottom:7px;font-size:13px}
+  #dialog h1{font-size:19px;margin:2px 0 4px}
+  #dialog .eyebrow{font-size:10px}
+  #note{padding:5px 8px;max-width:75%}
+  #showroom .caption small{font-size:12px;max-width:138px}
+}
+@media(max-width:370px){
+  #mission{max-width:calc(100% - var(--l) - var(--r) - 94px)}
+  #objective{font-size:14px;line-height:1.35}
+  #area{font-size:9px}
+}
+</style>
+<style>#marker{display:none}
+#mission{max-width:calc(100% - var(--l) - var(--r) - 173px)}
+#objective{line-height:1.24;margin-top:5px;text-wrap:balance}
+#pins,#cut,#case{position:absolute;inset:0}
+#pins{pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;filter:drop-shadow(0 2px 3px #000);color:#e5e3d9}
+.pin i{display:block;width:11px;height:11px;border:1.6px solid currentColor;background:#0c1323d9;transform:rotate(45deg)}
+.pin.seen{opacity:.55}
+.pin.route{color:#ffce81}
+.pin.route i{width:17px;height:17px;box-shadow:0 0 12px #f29d5366}
+.pin.route i:after{content:'';position:absolute;inset:4px;background:currentColor}
+.pin.near i{border:2px solid #fff;box-shadow:0 0 0 4px #ffbd5b47}
+.pin small{position:absolute;bottom:calc(100% + 9px);background:#0b0f18de;border:1px solid #ffdc9455;padding:3px 8px;white-space:nowrap;font-size:12px;font-style:normal;color:#fff4db}
+#cut{z-index:10;background:#090e18;animation:cut .68s both;pointer-events:none}
+@keyframes cut{0%,100%{opacity:0}40%,54%{opacity:1}}
+#case{display:grid;place-items:center;grid-template-rows:minmax(0,1fr);padding:var(--t) var(--r) var(--b) var(--l);z-index:7;background:linear-gradient(100deg,#030710df,#070c16a1);backdrop-filter:blur(3px)}
+#sheet{position:relative;background:linear-gradient(130deg,#202a36,#101620 74%);border:1px solid #aeb9ca45;border-top:3px solid var(--accent);box-shadow:0 16px 70px #000a;width:min(516px,100%);min-width:0;max-height:100%;overflow:auto;overscroll-behavior:contain;color:#fff4df;padding:clamp(16px,3.8vmin,30px);scrollbar-width:thin}
+#sheet,#sheet *{touch-action:pan-y}
+#meta{font-size:11px;font-weight:750;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+#heading{font-size:clamp(22px,4.2vmin,31px);line-height:1.08;margin:9px 0 15px;letter-spacing:-.025em}
+#content{font-size:clamp(14px,2.1vmin,16px);line-height:1.48;color:#e3e5e6}
+#content p{font:inherit;margin:0 0 12px}
+#content b{color:#ffcf8a}
+#content small{display:block;font-size:.88em;color:#adb8c6;line-height:1.45}
+#content .paper{margin:12px 0;padding:13px 15px;color:#271c1a;background:repeating-linear-gradient(169deg,#5a251008 0 1px,transparent 1px 5px),#dbccb6;border-left:5px solid #b06b4d;font:600 14px/1.48 Consolas,monospace;box-shadow:0 5px 10px #0003}
+#content .paper b{color:#7d2c20}
+#content .signal{padding:10px 14px;border-left:2px solid #7ad8bf;color:#bbf6e5;background:#0d191e;margin:10px 0}
+#options{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#case button{font-weight:650;font-size:14px;min-height:44px;background:#293543;border:1px solid #c8d4e343;padding:6px 12px;line-height:1.2}
+#case button:hover{border-color:var(--accent)}
+#case button:active{filter:brightness(.83)}
+#options button{flex:1 1 auto}
+#options button.primary{background:#ffcb7c;color:#171923}
+#case .readout{display:flex;justify-content:center;align-items:center;font:bold 24px/1.3 monospace;letter-spacing:8px;background:#080f17;color:#9bf0d4;padding:6px}
+#case .pad,#case .reels{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0}
+#case .pad button{font-size:19px}
+#case .reels button{font-size:27px;min-height:65px;color:#ffca80}
+#case .reels small{font-size:12px}
+#case .grid{margin:10px auto;display:grid;gap:4px;grid-template-columns:repeat(4,1fr);width:min(100%,264px)}
+#case .grid button{aspect-ratio:1;padding:0;min-height:0;color:#8495a8;background:#111b26}
+#case .grid button.live{background:#193736;color:#80efcb;border-color:#62998d}
+#case .grid svg{width:100%;height:auto;stroke-width:4}
+#feedback{font-size:14px;color:#fbd09a}
+#case .bar{position:relative;height:32px;margin:18px 0;background:repeating-linear-gradient(90deg,#0d151e 0 8px,#333844 9px 10px);box-shadow:inset 0 0 0 1px #ffffff20}
+#target,#needle{height:100%;position:absolute;background:#58b79a;border:2px solid #a1f2de}
+#needle{width:5px;background:#ffca77;box-shadow:0 0 8px #ffaa33;border:0;height:130%;top:-15%}
+#case .badge{display:inline-block;font-size:13px;border:1px solid #b6d6ef42;color:#ebd5b4;background:#080e1873;padding:4px 8px;margin:2px}
+#case .routeMap{display:block;stroke:none;fill:none;width:100%;height:auto;margin:8px 0}
+#case .routeMap text{font:600 11px system-ui;fill:#eee}
+#case details{margin:9px 0}
+#case summary{color:#ffc873;cursor:pointer}
+#case .clues{font-size:14px;line-height:1.5;margin:8px 0 0;padding-left:17px}
+#case .clues li{padding:2px 0}
+#stage.reading :is(header,#mission,#pins,#walking,#note,#useArea){visibility:hidden}
+@media(max-width:600px){
+ header{gap:5px}
+ header .round{width:37px;height:37px}
+ #mission{max-width:calc(100% - var(--l) - var(--r) - 125px)}
+ #objective{font-size:14px}
+ #area{font-size:9px}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:545px){
+ #sheet{width:min(740px,100%);padding:13px 16px}
+ #content{font-size:14px;line-height:1.35}
+ #content p{margin-bottom:7px}
+ #heading{font-size:21px;margin:4px 0 8px}
+ #content .paper,#content .signal{font-size:13px;margin:6px 0;padding:7px 10px}
+ #options{margin-top:10px;gap:5px}
+ #case button{min-height:39px;padding:5px 9px;font-size:13px}
+ #sheet.puzzle{display:grid;grid-template-columns:1fr minmax(210px,46%);column-gap:14px;grid-template-rows:auto auto 1fr auto}
+ #sheet.puzzle #content{display:contents}
+ #sheet.puzzle :is(#heading,#meta,#options,.intro){grid-column:1}
+ #sheet.puzzle .device{grid-column:2;grid-row:1/5;align-self:center}
+ #case .grid{width:min(100%,70dvh);margin:0 auto}
+ #case .pad button{min-height:clamp(34px,11dvh,46px)}
+ #case .grid button{min-height:0}
+ #case .reels button{padding:3px}
+ #feedback{font-size:13px}
+ #case .routeMap{max-height:37dvh}
+}
+@media(max-width:355px){#sheet{padding:12px}#case button{padding:5px 6px;font-size:13px}#case .reels small{font-size:10px}}
+
+#sheet.notebook #options{position:sticky;bottom:-1px;background:#121923;box-shadow:0 12px 0 14px #121923}
+#sheet.notebook{padding-bottom:10px}
+#sheet.notebook #content{display:block;max-height:calc(100dvh - 230px);min-height:84px;overflow:auto;scrollbar-width:thin}
+#case .clues{padding-bottom:8px}
+@media(max-height:400px){#sheet.notebook #content{max-height:calc(100dvh - 184px)}}
+</style>
 </head>
 <body>
 <main id="stage">
 <canvas id="view"></canvas><div id="shade"></div>
 <div id="mission"><div id="area">Въезд в город</div><div id="objective" aria-live="polite">Доберитесь до перехода</div></div>
 <header>
+<button id="book" class="round" aria-label="Блокнот и инвентарь"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 3v18m3-12h4m-4 4h3M3 7h3m-3 5h3m-3 5h3"/></svg></button>
 <button id="sound" class="round" aria-label="Включить звук" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="m16 10 5 5m0-5-5 5"/></svg></button>
 <button id="pause" class="round" aria-label="Пауза"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
 </header>
-<div id="marker"><span></span></div>
+<div id="pins"></div><div id="marker"><span></span></div>
 <div id="walking">
 <button id="left" class="round" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8" stroke-width="2.5"/></svg></button>
 <button id="right" class="round" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" stroke-width="2.5"/></svg></button>
@@ -92,7 +226,9 @@ article button{width:100%;background:var(--accent);color:#151820;font-weight:650
 <div id="angles"><button data-turn="0">Спереди</button><button data-turn="-1">Влево</button><button data-turn="2">Сзади</button><button data-turn="1">Вправо</button></div>
 <div id="tools"><button id="zoom">Крупный план</button><button id="gait">Ходьба</button></div>
 </section>
-</main>
+<section id="case" hidden role="dialog" aria-modal="true" aria-labelledby="heading">
+<div id="sheet"><div id="meta"></div><h1 id="heading"></h1><div id="content"></div><div id="options"></div></div></section>
+<div id="cut" hidden></div></main>
 <script>/*
 The MIT License
 
@@ -930,6 +1066,249 @@ makeCar(-3.21,.34,.06,false);
 makeCar(8.6,.02,-.29,true);
 bake(city);
 
+// Swap environments while keeping the player and camera alive.
+const outside=group(scene);
+for(const object of [...scene.children])if(object!==outside)outside.add(object);
+const hallRoot=group(scene), building=group(hallRoot);
+hallRoot.visible=false;
+const cutaway=group(hallRoot),frontProps=group(cutaway);
+function sign(parent,text,x,y,z,w,h,bg='#142129',fg='#ffd494'){
+  const tex=paint(512,128,(c,W,H)=>{
+    c.fillStyle=bg;c.fillRect(0,0,W,H);
+    c.strokeStyle=fg;c.lineWidth=4;c.strokeRect(7,7,W-14,H-14);
+    c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';
+    c.font='900 74px Arial';c.fillText(text,256,69,464);
+    patina(c,W,H,550);
+  });
+  return wall(parent,tex,x,y,z,w,h);
+}
+function lightAt(root,...args){const l=halo(...args);root.add(l);return l}
+function groundShadow(root,...args){const l=shadow(...args);root.add(l);return l}
+const way=group(outside);
+rod(way,ink,[7.1,0,-4.35],[7.1,2.38,-4.35],.044);
+sign(way,'ДЕПО   ↑',7.1,2.28,-4.28,1.58,.44);
+sign(way,'СВЯЗЬ',boothX,2.635,-3.3,1.65,.27,'#772e28','#ffe2ab');
+const stationFloor=paint(1536,512,(c,w,h)=>{
+ c.fillStyle='#353943';c.fillRect(0,0,w,h);
+ for(let i=0;i<120;i++){
+   const x=(i%20)*76.8,y=Math.floor(i/20)*85.33;
+   c.fillStyle=['#ffffff08','#0000001c','#151a23'+'21'][i%3];
+   c.fillRect(x,y,76.8,85.33);c.strokeStyle='#10151f99';c.strokeRect(x,y,76.8,85.33);
+ }
+ for(let i=0;i<12000;i++){
+   c.fillStyle=i%3?'#1a1b2342':'#ada28222';c.fillRect(random()*w,random()*h,random()*15,random()*2);
+ }
+ patina(c,w,h,33000);
+});
+const floorDepot=new T.Mesh(ground.clone(),new T.MeshBasicMaterial({map:stationFloor}));
+floorDepot.position.set(14,.001,-1);hallRoot.add(floorDepot);
+const frameBlue=0x304353,railGrey=0x6c7076,brass=0xb78449;
+for(const s of [-1,1]){
+ box(building,ink,14,.017,s*.717,40,.055,.21);
+ box(building,railGrey,14,.057,s*.717,40,.05,.077);
+ for(let i=-6;i<34;i++)box(building,brass,i,.128,s*1.98,.78,.012,.072);
+}
+for(const x of [8,21]){
+ for(let i=-3;i<=3;i++)box(building,0xc0ad85,x,.105,i*.46,1.75,.025,.245);
+}
+for(let j=-3;j<11;j++){
+ const x=j*4;
+ box(building,0x263645,x,3.8,-5.62,4,7.6,.48);
+ wall(hallRoot,masonry,x,2.2,-5.36,3.98,4.4,0x7488a2,3);
+ box(building,0x263c43,x,.787,-5.308,4,1.51,.091);
+ box(building,brass,x,1.527,-5.235,4,.063,.071);
+ box(building,ink,x,4.68,-5.246,3.63,2.64,.15);
+ for(let a=-2;a<=2;a++)for(let b=-1;b<=1;b++){
+   box(building,[0x263747,0x344962,0x41536d,0x263448][Math.floor(random()*4)],x+.696*a,4.68+b*.79,-5.16,.65,.744,.051);
+ }
+ for(const v of [-1,1])rod(building,frameBlue,[x+1.93*v,.1,-5.09],[x+1.93*v,7,-5.09],.124,6);
+ box(building,ink,x,3.29,-4.98,4,.17,.48);
+ box(building,0x425969,x,3.38,-4.87,4,.08,.54);
+ rod(building,frameBlue,[x-1.91,2.84,-5.07],[x-.96,3.38,-4.9],.089);
+ for(let i=0;i<2;i++)rod(building,i?0x774038:railGrey,[x-2,.35+i*.21,-5.06],[x+2,.35+i*.21,-5.06],.067);
+ if(j%2===0){
+   const u=x+.4;
+   rod(building,ink,[u,6.6,-2.8],[u,3.94,-2.8],.026);
+   solid(building,new T.CylinderGeometry(.13,.41,.27,12),frameBlue,u,3.78,-2.8);
+   solid(building,new T.CylinderGeometry(.33,.31,.06,12),0xffdd98,u,3.631,-2.8);
+   lightAt(hallRoot,u,3.58,-2.43,3.95,2.7,0xffa64d,.63);
+   lightAt(hallRoot,u,.143,-2.25,7,5.6,0xffab5d,.39,true);
+   lightAt(hallRoot,u,2.76,-4.7,6,6,0xff9653,.25);
+ }
+}
+for(let i=0;i<3;i++){
+ const y=4.4+i*.37;
+ rod(building,i===1?0x663024:ink,[-6,y,1],[35,y,1],.045);
+}
+for(const x of [1,8,15,21,28]){
+ box(building,ink,x,5.35,0,.26,.38,11);
+ box(building,frameBlue,x,5.2,0,.32,.068,11);
+}
+function cabinet(parent,x,z,w,h,col){
+ const g=group(parent,x,.12,z);
+ box(g,ink,0,h*.5,0,w,h,.58);
+ box(g,col,0,h*.5,.302,w-.08,h-.09,.06);
+ for(let i=0;i<5;i++)box(g,ink,0,h-.23-i*.063,.34,w*.57,.031,.023);
+ box(g,0x171b23,w*.32,h*.46,.354,.085,.293,.051);
+ box(g,brass,w*.32,h*.49,.395,.035,.178,.063);
+ return g;
+}
+cabinet(frontProps,1,1,1.58,2.66,0x44404a);
+sign(cutaway,'←   ВЫХОД',1,3.04,1.33,1.8,.4);
+for(const [x,z,title] of [[4.25,1,'СХЕМА ДЕПО'],[14,-4.85,'ЛИНИЯ   27']]){
+ const owner=z>0?frontProps:building;
+ box(owner,ink,x,1.74,z,2.47,1.7,.12);
+ box(owner,0xb7a783,x,1.74,z+.08,2.35,1.55,.064);
+ for(const s of [-1,1])box(owner,frameBlue,x+s*.997,.52,z,.078,1,.08);
+ sign(z>0?cutaway:hallRoot,title,x,2.362,z+.128,2.36,.346);
+ for(let i=0;i<3;i++){
+   const y=1.27+i*.314;
+   box(owner,[0x773732,0x284952,0x795223][i],x,y,z+.125,1.98,.036,.03);
+   for(let j=0;j<5;j++)rod(owner,ink,[x+j*.417-.82,y,z+.12],[x+j*.417-.82,y,z+.15],.056,8);
+ }
+}
+for(let j=0;j<5;j++)cabinet(frontProps,11.38+j*.81,1,.798,2.18,j===2?0x883d36:0x394857);
+sign(cutaway,'БЛОК   03',13,2.54,1.29,1.67,.37);
+const lockerOpen=group(cutaway,12.61,.12,1.39);
+box(lockerOpen,0x88473d,.39,1.09,0,.77,2.14,.043);
+box(lockerOpen,0x1b171e,.694,.98,.04,.063,.25,.053);
+lockerOpen.rotation.y=-1.24;
+function counter(x,z){
+ box(building,0x322729,x,.665,z,2.79,1.068,.93);
+ box(building,0x8c644b,x,1.226,z,2.94,.104,1.01);
+ for(let i=-1;i<=1;i++){
+   box(building,0x543d35,x+i*.9,.685,z+.48,.858,.89,.06);
+   box(building,brass,x+i*.9,.941,z+.53,.268,.035,.036);
+ }
+}
+counter(3,-4.1);sign(hallRoot,'ДЕЖУРНЫЙ',3,2.49,-4.93,2.64,.5);
+for(let i=0;i<6;i++)box(building,i%2?0xa38d6a:0x684433,2.39,1.315+i*.064,-4.12,.52,.06,.381).rotation.y=i*.234;
+box(building,0x9b713b,3.25,1.324,-3.96,.417,.031,.351);
+rod(building,ink,[4,1.23,-4],[4,1.93,-4],.027);
+solid(building,new T.CylinderGeometry(.136,.274,.201,12),0x466459,4,1.91,-4);
+lightAt(hallRoot,4,1.78,-3.84,1.56,1.53,0xffba57,.78);
+for(const x of [5.4,6.14,16.3,17.1,17.93,18.75]){
+ const z=x>10?-2.83:-4;
+ for(let j=0;j<(x===17.1?3:2);j++){
+   const y=.52+j*.75;
+   box(building,0x785241,x,y,z,.73,.71,.75);
+   for(const s of [-1,1])box(building,0x42343a,x+s*.249,y,z+.39,.063,.71,.036);
+   box(building,0xbaa17d,x,y,z+.385,.28,.18,.018);
+ }
+}
+const shutter=group(cutaway,19,0,2.65);
+for(let j=0;j<16;j++){
+ box(shutter,j===0?brass:0x48515a,0,.225+j*.22,0,.115,.214,2.93);
+ box(shutter,ink,0,.147+j*.22,0,.139,.035,2.95);
+}
+for(const z of [1.18,4.12]){
+ box(frontProps,ink,19,2.08,z,.27,4.16,.3);
+ for(let i=0;i<7;i++)box(frontProps,i%2?brass:0x353336,19,.315+i*.263,z,.29,.255,.32);
+}
+box(frontProps,frameBlue,19,3.94,2.65,.39,.45,3.34);
+cabinet(frontProps,17,1.08,.98,1.66,0x953e2f);
+sign(cutaway,'ПОДЪЁМ',17,1.59,1.47,.85,.222);
+solid(frontProps,new T.TorusGeometry(.244,.029,6,22),brass,17,1.04,1.5);
+for(let i=0;i<3;i++)rod(frontProps,metal,[17,1.04,1.5],[17+.24*Math.cos(i*2.094),1.04+.24*Math.sin(i*2.094),1.5],.022);
+cabinet(frontProps,24,1,1.39,2.1,0x2d4556);
+sign(cutaway,'СЕТЬ • 27',24,2.02,1.35,1.31,.325);
+for(let i=-1;i<2;i++)box(frontProps,0x161b23,24+i*.274,1.24,1.392,.18,.68,.1);
+const powerLamp=lightAt(cutaway,24,1.51,1.59,1.9,1.36,0x55ffb1,.77);
+counter(24.6,-4.11);
+sign(hallRoot,'СТРЕЛКИ',24.6,2.39,-5,2.1,.46);
+for(let i=0;i<3;i++){
+ const a=24+i*.54;
+ box(building,0x343d49,a,1.373,-4,.461,.22,.71);
+ rod(building,metal,[a,1.42,-4],[a+.08,1.844,-3.76],.036);
+ solid(building,new T.SphereGeometry(.089,10,7),0xb54331,a+.08,1.85,-3.76);
+}
+for(const x of [1,4,13,17,24])groundShadow(cutaway,x,.129,1.91,3.63,1.71);
+// Service door behind the night desk.
+cabinet(building,.91,-4.75,1.56,2.52,0x3e615b);
+sign(hallRoot,'СЛУЖЕБНЫЙ',.91,2.91,-4.39,1.9,.38);
+bake(frontProps);bake(building);
+const tram=group(hallRoot,30.9,0,0),coach=group(tram);
+box(coach,ink,0,.55,0,7.15,.58,2.07);
+box(coach,0xa14834,0,1.13,0,7.87,1.05,2.26);
+box(coach,0xdeb887,0,1.66,0,7.91,.197,2.28);
+box(coach,ink,0,2.36,0,7.68,1.22,2.13);
+box(coach,0x735955,0,3.012,0,7.97,.2,2.43);
+box(coach,0x373a44,0,3.169,0,7.55,.16,2.17);
+for(let j=-4;j<=4;j++){
+ box(coach,0xd4ad76,j*.932,2.36,1.09,.088,1.35,.117);
+ if(j<4)box(coach,0x3e4d59,j*.932+.46,2.37,1.078,.812,1.04,.034);
+}
+for(const s of [-1,1]){
+ rod(coach,ink,[2.52*s,.417,.71],[2.52*s,.417,1.088],.357,20);
+ rod(coach,railGrey,[2.52*s,.417,1.088],[2.52*s,.417,1.105],.23,16);
+ box(coach,0x464958,-3.858,2.355,.503*s,.051,1.015,.863);
+ rod(coach,0xf5c580,[-3.97,1.09,.72*s],[-4.023,1.09,.72*s],.165,14);
+}
+for(let j=-4;j<4;j++){
+  const u=j*.932+.46;
+  box(coach,ink,u,2.677,1.107,.821,.04,.055);
+  face(coach,0x637280,[[u-.372,1.93,1.104],[u-.222,1.93,1.104],[u+.276,2.836,1.104],[u+.117,2.836,1.104]]);
+}
+for(const s of [-1,1]){
+  rod(coach,ink,[0,3.21,s*.31],[1.16,3.89,s*.31],.033);
+  rod(coach,ink,[1.16,3.89,s*.31],[.22,4.52,s*.31],.034);
+  for(const a of [-2.59,2.59]){
+    rod(coach,ink,[a,.417,1.108],[a,.417,1.118],.17,16);
+    rod(coach,railGrey,[a,.417,1.118],[a,.417,1.124],.087,12);
+  }
+  rod(coach,railGrey,[-4,.68,.94*s],[-4,.68,.071*s],.074);
+}
+rod(coach,ink,[.22,4.51,-1.23],[.22,4.51,1.23],.048);
+box(coach,0x22232b,0,.68,1.149,7.89,.093,.053);
+box(coach,brass,0,.747,1.146,7.88,.028,.04);
+for(const x of [-2.03,-1.28]){
+  box(coach,ink,x,1.763,1.16,.71,2.12,.063);
+  box(coach,0x8e4737,x,1.201,1.206,.612,.84,.042);
+  box(coach,0x30414d,x,2.193,1.213,.531,.96,.04);
+  box(coach,brass,x,1.071,1.248,.053,.51,.048);
+}
+bake(coach);
+const carShadow=groundShadow(tram,0,.11,0,10,3.95,.96);
+sign(tram,'27    ДЕПО',-3.13,1.26,1.145,1.35,.38);
+const tramLight=lightAt(tram,-4.07,1.18,1.04,3.38,1.99,0xffbb60,.91);
+const tramGlow=lightAt(tram,-5,.128,0,6,2.59,0xffbf5d,.49,true);
+const hatchLight=lightAt(cutaway,19,3.64,4.24,1.8,1.42,0xff3111,.7);
+const layers=[];
+cutaway.traverse(m=>{
+  if(!m.material)return;
+  m.material=m.material.clone();
+  layers.push([m.material,m.material.opacity,m.material.transparent,m.material.depthWrite]);
+});
+const fumes=Array.from({length:5},(_,i)=>{
+ const f=panel(smoke,26,2,1.6,4.4,4,false,.51);hallRoot.add(f);return f;
+});
+let previousAlpha=-1;
+function hallWeather(t,z){
+ const alpha=1-T.MathUtils.smoothstep(-z,-1.1,1.14);
+ if(alpha!==previousAlpha){
+   cutaway.visible=alpha>0;
+   for(const [m,o,trans,depth] of layers){
+     const blending=trans||alpha<1;
+     if(m.transparent!==blending){m.transparent=blending;m.needsUpdate=true}
+     m.opacity=o*alpha;m.depthWrite=depth&&alpha>=1;
+   }
+   previousAlpha=alpha;
+ }
+ for(let i=0;i<fumes.length;i++){
+    const f=fumes[i],a=(t*.071+i/fumes.length)%1;
+    f.visible=!run.sent;f.position.x=28.65-4.9*a;
+    f.position.y=1.77+3.84*a;f.scale.setScalar(.32+a);
+    f.material.opacity=.67*Math.sin(a*PI);
+ }
+}
+function environment(){
+  outside.visible=!run.inside;hallRoot.visible=run.inside;
+  shutter.position.y=run.gate?3.29:0;lockerOpen.visible=!!run.handle;
+  hatchLight.material.color.set(run.gate?0x53ffbc:0xff3511);
+  powerLamp.visible=tramLight.visible=tramGlow.visible=!!run.power;
+  tram.position.x=run.sent?-14:30.9;
+}
+
 // The sections are measured in the coordinate system of the turnaround.
 // Each row holds height, rear and front depth, half width and lateral offset.
 function fitUniform(make){
@@ -1562,6 +1941,437 @@ trimJoint('head',(patch,line,raise,strip)=>{
   }
 });
 
+const saveName='evil-remake.last-tram.v1';
+function newRun(){
+ return {inside:false,tiles:[0,1,1,0,2,2,2,0,2,0,0,0],reels:[0,0,0],levers:[0,0,0],notches:0,log:[],seconds:0,errors:0};
+}
+let run=newRun(),guide=false,backAction=null,caseType='',onCaseKey=null;
+let dial='',phase=0,ratcheting=false,departure=0;
+function save(){
+ if(transition||state==='ride')return;
+ try{localStorage.setItem(saveName,JSON.stringify({run,x:hero.x,far:hero.far}))}catch{}
+}
+function loadRun(){
+ try{
+   const data=JSON.parse(localStorage.getItem(saveName));
+   if(data&&data.run&&Array.isArray(data.run.log)&&data.run.tiles?.length===12&&Number.isFinite(data.x))return data;
+ }catch{}
+ return null;
+}
+function item(id){
+ if(!run.log.includes(id))run.log.push(id);
+ run[id]=true;
+ save();
+}
+function sheet(id,meta,title,html,options=[],back=closeSheet,puzzle=false){
+ clearInput();caseType=id;state='case';backAction=back;onCaseKey=null;ratcheting=false;
+ $('stage').classList.add('reading');$('case').hidden=false;
+ $('sheet').classList.toggle('notebook',id==='journal');
+ $('sheet').classList.toggle('puzzle',puzzle);
+ $('meta').textContent=meta;$('heading').textContent=title;
+ $('content').innerHTML=html;$('options').replaceChildren();
+ for(const [text,fn,tag] of options){
+   const b=document.createElement('button');b.textContent=text;b.type='button';
+   if(tag)b.id=tag;
+   if(!$('options').childElementCount)b.className='primary';
+   b.onclick=()=>{beep(416,.045);fn()};
+   $('options').append(b);
+ }
+ $('sheet').scrollTop=0;$('content').scrollTop=0;
+ $('options').firstElementChild?.focus({preventScroll:true});$('sheet').scrollTop=0;
+}
+function hideSheet(){
+ $('stage').classList.remove('reading');$('case').hidden=true;caseType='';onCaseKey=backAction=null;ratcheting=false;
+ document.activeElement?.blur();
+}
+function closeSheet(){
+ hideSheet();clearInput();state='play';setControls();save();
+}
+function story(meta,title,html,ok='Продолжить',then=closeSheet){
+ sheet('story',meta,title,html,[[ok,then]],then);
+}
+function introduction(){
+ const saved=loadRun();
+ const start=()=>{closeSheet();reset();save();notify('Идите к ромбам.  Действие — E или кнопка справа.',5)};
+ const choices=saved?[['Продолжить',()=>{
+   run=saved.run;hero.x=saved.x;hero.far=saved.far;hero.z=hero.far?farLane:nearLane;
+   environment();closeSheet();update(0);aim(1);
+   if(run.sent)ending();
+ }],['Новая игра',()=>confirmReset(start)]]:[['Выйти из машины',start]];
+ sheet('intro','Evil Remake   /   Глава 01','Последний рейс',
+ '<p>22:13. Холодный кофе в подстаканнике. До дома оставалось семь минут, когда позвонила дежурная.</p>'+
+ '<div class="signal">«Макс перестал отвечать. Последняя отметка — пост связи на въезде в город. Ты ближе всех».</div>'+
+ '<p>Ты развернулся. Теперь перед тобой пустая улица. Из-за домов доносится трамвайный звонок.</p>'+
+ '<small>'+(saved?'Есть сохранение в этом браузере.':'Ищи ромбы над уликами. Блокнот — кнопка вверху или J.')+'</small>',choices,choices[0][1]);
+}
+function confirmReset(start){
+ const fromMenu=state==='pause'||state==='done';
+ const fromEnd=caseType==='end';
+ const cancel=()=>{
+   if(fromMenu){hideSheet();modal('pause')}else if(fromEnd)ending();else introduction();
+ };
+ $('dialog').hidden=true;
+ sheet('reset','Сохранение','Начать заново?','Прогресс этой главы в браузере будет заменён.',[['Отмена',cancel],['Начать заново',start]],cancel);
+}
+const evidence={
+ recorder:['Запись регистратора','На записи Макс стучит в окно: «Если я опять пропаду, слушай резервный канал. Девять, шесть, два». В отражении видна женщина в форме водителя.'],
+ ticket:['Трамвайный билет','Вагон 27 · отправление 21:40 · до Речной. На обороте детским почерком: «Мам, я у первой двери».'],
+ pass:['Пропуск дежурного','Карточка из красной машины подходит к считывателю на посту связи.'],
+ key:['Ключ от депо','Водитель Лена и шесть пассажиров ждут в вагоне 27. Ключ открывает проход в переулке между постом и переходом.'],
+ plan:['Схема депо','Ближний путь: выход — схема — переход I — шкаф — подъёмник — переход II — питание. Дальний: дежурная — переход I — маршрут — завал — переход II — стрелки.'],
+ memo:['Блокнот Макса','«Код шкафа — три отмеченные звёздами остановки. Читай от Речной к вокзалу. Рукоять внутри».'],
+ board:['Табло маршрута 27','Вокзал → ★ Мост ◆ → Рынок ▲ → ★ Сад ● → Завод ■ → ★ Маяк ▲ → Речная.'],
+ handle:['Рукоять','Подходит к ручному подъёмнику на ближнем пути. На дне шкафа нашлась переносная рация.'],
+ tuned:['Рация · 96.2','На улице слышен сигнал Макса. Ищи точку лучшего приёма на ближнем тротуаре между пакетом и переходом.'],
+ voice:['Резервная частота','Макс жив. Он заперт вместе с двумя людьми в насосной у реки. Передай их координаты диспетчеру.'],
+ gate:['Ворота подняты','Путь к щиту питания и второму переходу свободен.'],
+ power:['Питание восстановлено','Горит головная фара вагона. Осталось перевести стрелки в дальней диспетчерской.']
+};
+function target(){
+ if(run.sent)return null;
+ if(run.tuned&&!run.voice&&!run.skipRadio)return run.inside?(hero.far&&hero.x<18?'service':'exit'):'signal';
+ if(!run.inside){
+   if(run.key)return 'entry';
+   if(!run.pass)return 'car';
+   if(!run.ticket&&run.tried)return 'bag';
+   return 'post';
+ }
+ if(!run.handle){
+   if(!run.memo)return 'desk';
+   if(!run.board)return 'board';
+   return 'locker';
+ }
+ if(!run.gate)return 'lift';
+ if(!run.power)return 'power';
+ return 'control';
+}
+const hints={
+ service:'Служебная дверь слева от стола дежурного ведёт в переулок.',
+ exit:'Депо глушит сигнал. Выйди на улицу через дверь в начале ближнего пути.',
+ signal:'Перейди дорогу к своей машине. Между пакетом и зеброй есть точка чистого приёма. Следи за уровнем сигнала и нажми действие.',
+ car:'Проверь красную машину. Перейди по зебре на дальнюю сторону и пройди направо.',
+ bag:'В бумажном пакете на ближнем тротуаре есть билет. Вернись к переходу и иди влево.',
+ post:'На дальнем тротуаре иди вправо к красному телефону. Код — время отправления без двоеточия.',
+ entry:'Иди от будки налево к синей вывеске «ДЕПО» возле перехода.',
+ desk:'На ближнем пути иди вправо до первого перехода. Перейди пути и сверни налево, к лампе дежурного.',
+ board:'Иди по дальнему пути вправо до табло перед ящиками. Запомни только остановки со звёздами.',
+ locker:'Вернись на ближний путь через первый переход. На шкафу выставь символы отмеченных станций справа налево.',
+ lift:'Подъёмник справа от шкафа. Жми в момент, когда бегунок внутри зелёной полосы.',
+ power:'Пройди под воротами вправо. Собери непрерывную линию от левой границы сверху до правой снизу.',
+ control:'Вернись немного влево ко второму переходу. На другой стороне справа находится пульт. Обходи красные участки.'
+};
+function journal(){
+ const key=target();
+ const items=Object.keys(evidence).filter(k=>run[k]&&['ticket','pass','key','handle'].includes(k))
+  .map(k=>'<span class="badge">'+(k==='handle'?(run.gate?'Рация':'Рация и рукоять'):evidence[k][0])+'</span>').join('');
+ const log=run.log.slice().reverse().filter(k=>evidence[k]).map(k=>'<li><b>'+evidence[k][0]+'.</b> '+evidence[k][1]+'</li>').join('');
+ const choices=[['К игре',closeSheet]];
+ if(key)choices.push([guide?'Скрыть маршрут':'Показать маршрут',()=>{guide=!guide;closeSheet()}]);
+ if(run.handle&&!run.voice&&!run.sent&&!run.tuned)choices.push(['Рация',radio,'radio']);
+ if(run.tuned&&!run.voice&&!run.sent)choices.push([run.skipRadio?'Искать сигнал':'К основной цели',()=>{run.skipRadio=!run.skipRadio;closeSheet()}]);
+ sheet('journal','Служебный блокнот   /   J',objective(),
+ '<div>'+ (items||'Пока ничего нет.')+'</div>'+
+ (key?'<details><summary>Подсказка к цели</summary>'+hints[key]+'</details>':'')+
+ (run.handle&&!run.voice&&!run.tuned?'<small>Дополнительно — настрой рацию. В машине у въезда осталась запись регистратора.</small>':'')+
+ '<ul class="clues">'+log+'</ul>',choices);
+}
+function objective(){
+ if(run.sent)return 'Рейс завершён';
+ if(run.tuned&&!run.voice&&!run.skipRadio)return run.inside?'Выйдите на улицу с рацией':'Сигнал 96.2  •  '+Math.round(100*Math.max(.04,1-Math.hypot(hero.x-3.32,hero.z-nearLane)/9))+'%';
+ if(!run.inside)return run.key?'Найдите вход в депо':run.tried&&!run.pass?'Найдите пропуск':run.tried&&!run.ticket?'Узнайте время рейса':'Обыщите пост связи';
+ if(run.power)return 'Переведите стрелки';
+ if(run.gate)return 'Верните питание';
+ if(run.handle)return 'Поднимите ворота';
+ if(run.memo&&run.board)return 'Откройте шкаф 03';
+ return run.memo?'Найдите табло линии 27':'Найдите следы Макса';
+}
+const streetSpots=[
+ ['recorder',0,0,'Регистратор'],['bag',1.85,0,'Обыскать пакет','ticket'],['cross',5.1,2,'Перейти дорогу'],['entry',7.1,1,'Войти в депо'],['car',8.98,1,'Обыскать салон','pass'],['post',13.37,1,'Пост связи','key']
+];
+const depotSpots=[
+ ['service',.95,1,'Служебная дверь'],['exit',1,0,'На улицу'],['plan',4.25,0,'Схема депо'],['first',8,2,'Перейти пути'],['desk',3,1,'Стол дежурного','memo'],['board',14,1,'Табло линии 27'],['locker',13,0,'Шкаф 03','handle'],['lift',17,0,'Подъёмник','gate'],['second',21,2,'Перейти пути'],['power',24,0,'Щит питания'],['control',24.6,1,'Пульт стрелок']
+];
+const signalPlace=['signal',3.32,0,'Принять сигнал','voice'];
+function spots(){return run.inside?depotSpots:run.tuned&&!run.voice?[...streetSpots,signalPlace]:streetSpots}
+function available(s){return s[2]===2||s[2]===Number(hero.far)}
+function nearby(){
+ return spots().filter(available).sort((a,b)=>Math.abs(a[1]-hero.x)-Math.abs(b[1]-hero.x)).find(s=>Math.abs(s[1]-hero.x)<(s[0]==='recorder'?.87:s[0]==='signal'?.47:1.04));
+}
+function action(){return transition?'moving':nearby()?.[0]||'look'}
+function limits(){
+ if(!run.inside)return hero.far?[4.24,14.4]:[-.3,5.87];
+ if(hero.far)return hero.x>18?[20,26.35]:[.24,15.2];
+ return [.1,run.gate&&shutter.position.y>2.1?26.25:18.25];
+}
+function routePoint(){
+ const goal=spots().find(s=>s[0]===target());if(!goal)return null;
+ let key=goal[0];
+ if(hero.far&&run.inside&&(goal[1]>18)!==(hero.x>18))key=hero.x>18?'second':'first';
+ else if(!available(goal))key=!run.inside?'cross':goal[1]>18?'second':'first';
+ return spots().find(s=>s[0]===key);
+}
+const marks=Array.from({length:Math.max(depotSpots.length,streetSpots.length+1)},()=>{
+ const node=document.createElement('div');node.innerHTML='<i></i><small></small>';$('pins').append(node);return node;
+});
+const projected=new T.Vector3();
+function placePins(){
+ const list=spots(),next=routePoint(),focused=nearby();
+ marks.forEach((pin,i)=>{
+   const s=list[i];
+   if(!s||!available(s)||transition||run.sent){pin.hidden=true;return}
+   const chosen=next===s&&guide,near=s===focused;
+   projected.set(s[1],near?2.54:s[2]===2?.49:2.33,hero.z).project(camera);
+   const u=50*(1+projected.x),v=50*(1-projected.y);
+   pin.hidden=!chosen&&(u<3||u>97);
+   if(pin.hidden)return;
+   pin.className='pin'+(chosen?' route':run[s[4]||s[0]]?' seen':'')+(near?' near':'');
+   pin.style.left=clamp(u,5,95)+'%';pin.style.top=clamp(v,23,70)+'%';
+   const label=pin.lastChild;
+   label.hidden=!chosen||near;
+   if(!label.hidden){
+     const labelText=u<5?'←':u>95?'→':'Цель';if(label.textContent!==labelText)label.textContent=labelText;
+   }
+ });
+}
+function setControls(){
+ const s=nearby();
+ $('walking').hidden=$('useArea').hidden=!!transition;
+ const text=transition?'':s?s[3]:'Блокнот';
+ if($('verb').textContent!==text){
+   $('verb').textContent=text;
+   $('symbol').setAttribute('d',s?.[2]===2?arrow:eye);
+ }
+ $('symbol').style.transform=s?.[2]===2&&hero.far?'rotate(180deg)':'';
+ const goal=objective();
+ if($('objective').textContent!==goal)$('objective').textContent=goal;
+ const area=run.inside?'Депо  /  '+(hero.far?'Дальний путь':'Ближний путь'):'Въезд в город';
+ if($('area').textContent!==area)$('area').textContent=area;
+ placePins();
+}
+function enterDepot(inside,shortcut=false){
+ closeSheet();state='cut';$('cut').hidden=false;
+ setTimeout(()=>{
+   run.inside=inside;hero.far=!inside||shortcut;hero.z=hero.far?farLane:nearLane;hero.x=inside?(shortcut?1.12:1):7.1;hero.turn=inside?PI/2:-PI/2;
+   environment();update(0);aim(1);renderer.render(scene,camera);save();
+ },305);
+ setTimeout(()=>{$('cut').hidden=true;state='play';notify(inside?'Депо 03   •   В темноте слышен стук по стеклу.':'Въезд в город')},670);
+}
+function use(){
+ if(state!=='play'||transition)return;
+ const s=nearby();$('note').hidden=true;beep(324,.055);
+ if(!s){journal();return}
+ if(s[2]===2){
+   clearInput();transition={x:hero.x,z:hero.z,t:0,to:hero.far?nearLane:farLane,dest:s[1]};return;
+ }
+ switch(s[0]){
+   case 'recorder':
+     item('recorder');story('Личная машина   /   19:32','Перед сменой','<p>'+evidence.recorder[1]+'</p><small>Запись добавлена в блокнот.</small>');break;
+   case 'bag':
+     item('ticket');story('Находка   /   Билет','Бумажный пакет','<p>Среди яблок лежит детская варежка. Из неё торчит край билета.</p><div class="paper">ГОРОДСКОЙ ЭЛЕКТРОТРАНСПОРТ<br>Вагон 27 · До Речной<br><b>Отправление 21:40</b><br>«Мам, я у первой двери»</div>','Забрать билет');break;
+   case 'car':
+     item('pass');story('Красная машина   /   Пропуск','За рулём никого','<p>На ремне висит пропуск дежурного. На обороте карандашом выведена инструкция.</p><div class="paper">Пост связи 03<br>Приложить карту. Код ночной смены — время отправления последнего вагона.</div><small>На асфальте цепочка яблок тянется к ближнему тротуару.</small>','Взять пропуск');break;
+   case 'post':
+     run.tried=true;save();
+     if(!run.pass)story('Связь   /   03','Трубка снята','<p>Сквозь треск слышно, как кто-то повторяет «двадцать седьмой». Считыватель просит пропуск.</p><p>У красной машины видна такая же эмблема, как на будке.</p>','Искать пропуск');
+     else if(run.key)messageFromTram();else keypad();break;
+   case 'entry':
+     if(!run.key)story('Переулок','Служебный вход','На цепи висит замок с биркой «Ключ у дежурного на посту связи».');
+     else if(run.shortcut)sheet('door','Депо 03','Куда войти?','Короткий путь к столу дежурного теперь открыт.',[['Главный вход',()=>enterDepot(true)],['Служебная дверь',()=>enterDepot(true,true)],['Отойти',closeSheet]]);
+     else enterDepot(true);break;
+   case 'service':
+     run.shortcut=true;save();
+     sheet('door','Короткий путь','Засов сдвинулся','Дверь выходит прямо в переулок. Теперь можно вернуться сюда с улицы.',[['На улицу',()=>enterDepot(false)],['Остаться',closeSheet]]);break;
+   case 'signal':
+     item('voice');story('96.2   /   Резервный канал','«Это я. Слышишь?»','<div class="signal">«Мы в старой насосной у реки. Дверь заклинило. Здесь отец с девочкой. Она всё спрашивает, нашли ли её варежку».</div><p>Ты передаёшь координаты спасателям. Впервые за ночь диспетчер отвечает без помех.</p>','Принято');break;
+   case 'exit':enterDepot(false);break;
+   case 'plan':
+     item('plan');story('Депо   /   Вы здесь','Два перехода','<div class="paper">ДАЛЬНИЙ ПУТЬ<br>Стол · I · Табло · × · II · Пульт<br><br>БЛИЖНИЙ ПУТЬ<br>Вход · I · Шкаф · Ворота · II · Щит</div><p>Ящики завалили дальний путь. Макс оставил стрелку на полях. Она указывает на стол дежурного.</p>');break;
+   case 'desk':
+     item('memo');story('Стол дежурного   /   22:02','Знакомый почерк','<p>Макс всегда перечёркивает семёрки двумя штрихами.</p><div class="paper">«Спрятал рукоять и рацию в шкафу 03. Код — три остановки со звёздами на табло 27. <b>Читай от Речной к вокзалу.</b> Если не вернусь — выводи вагон».</div>','В блокнот');break;
+   case 'board':
+     item('board');story('Схема остановок','Линия 27','<div class="paper">ВОКЗАЛ<br>↓  ◆  Мост　★<br>↓  ▲  Рынок<br>↓  ●  Сад　★<br>↓  ■  Завод<br>↓  ▲  Маяк　★<br>РЕЧНАЯ</div><small>Порядок остановок сохранён в блокноте.</small>');break;
+   case 'locker':if(run.handle)radio();else locker();break;
+   case 'lift':if(run.gate)notify('Проход открыт.');else if(!run.handle)story('Механизм ворот','Пустое гнездо','Без рукояти не сдвинуть. На корпусе выбито «Хранить в шкафу 03». На другом пути ещё горит лампа дежурного.');else winch();break;
+   case 'power':if(run.power)notify('Сеть включена. Пульт у дальнего пути.');else circuit();break;
+   case 'control':if(run.sent)ending();else if(!run.power)story('Диспетчерская','Нет питания','На ближнем пути за воротами стоит щит с маркировкой «СЕТЬ • 27».');else routePuzzle();break;
+ }
+}
+function messageFromTram(){
+ item('key');
+ story('Пост связи   /   Вагон 27','Голос в трубке','<div class="signal">«Я Лена, водитель. Макс отдал мне рацию и пошёл за двумя отставшими. Со мной шесть пассажиров. Дым уже в вагоне. Выведите нас на северную линию!»</div><p>Щёлкает замок. В ящике ключ от депо. Вход в переулке слева от поста.</p>','Взять ключ');
+}
+function keypad(radioMode=false){
+ dial='';
+ const answer=radioMode?'962':'2140';
+ const reference=radioMode?(run.recorder?'Из регистратора — «Девять, шесть, два».':'Запись смены осталась в твоей машине у въезда. Можно вернуться через выход из депо.'):(run.ticket?'Билет 27 · отправление 21:40':'Поищи билет в рассыпанных покупках через дорогу.');
+ const intro=radioMode?'Выставь три цифры резервной частоты, чтобы услышать Макса.':'Пропуск принят. Введите время отправления последнего вагона. Часы и минуты без двоеточия.';
+ sheet('keypad',radioMode?'Дополнительная цель':'Пост связи   /   03',radioMode?'Резервный канал':'Ночная смена',
+ '<div class="intro"><p>'+intro+'</p><small>'+reference+'</small><div id="feedback" aria-live="polite"></div></div><div class="device"><div class="readout" id="lcd"></div><div class="pad">'+['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>'<button data-key="'+k+'">'+k+'</button>').join('')+'</div></div>',
+ [['Отойти',closeSheet],['Блокнот',journal]],closeSheet,true);
+ const show=()=>{$('lcd').textContent=dial.padEnd(answer.length,'–')};
+ function press(k){
+   beep(376,.05);
+   if(k==='⌫')dial=dial.slice(0,-1);
+   else if(k==='OK'){
+     if(dial===answer){
+       if(!radioMode)messageFromTram();
+       else{item('tuned');story('96.2  /  Побочная цель','Сквозь помехи','<div class="signal">«…приём… река… слышишь?..»</div><p>Металлическая крыша глушит рацию. На улице найди место с сильным сигналом между пакетом и переходом.</p><small>Можно остаться в депо и сразу вывести людей.</small>','Продолжить')}
+       return;
+     }
+     dial='';run.errors++;$('feedback').textContent=radioMode?'Только помехи. Проверь запись.':'Код не принят. Проверь время.';beep(105,.22);
+   }else if(dial.length<answer.length)dial+=k;
+   show();
+ }
+ for(const button of $('case').querySelectorAll('[data-key]'))button.onclick=()=>press(button.dataset.key);
+ onCaseKey=e=>{
+   if(/^[0-9]$/.test(e.key))press(e.key);
+   else if(e.key==='Backspace')press('⌫');
+   else if(e.key==='Enter'||e.code==='KeyE')press('OK');else return false;
+   return true;
+ };show();
+}
+function radio(){
+ if(run.tuned&&!run.voice)story('96.2  /  Поиск','Сигнал прерывается',evidence.tuned[1]);
+ else if(run.voice)story('Частота 96.2','Сообщение принято',evidence.voice[1]);
+ else keypad(true);
+}
+function locker(){
+ const symbols=['■','◆','●','▲'];
+ sheet('locker','Хранение   /   03','Кодовый замок',
+ '<div class="intro"><p>Нажимай на диски, чтобы сменить знак.</p><small>'+(run.memo?evidence.memo[1]:'Записка с кодом могла остаться у дежурного.')+'</small><div id="feedback"></div></div><div class="device"><div class="reels" id="wheels"></div>'+(run.board?'<div class="paper">Вокзал → ◆★　▲　●★　■　▲★ → Речная</div>':'')+'</div>',
+ [['Открыть',()=>{
+   if(run.reels.join('')!=='321'){run.errors++;$('feedback').textContent='Замок не поддаётся. '+(run.errors>=3?'Начни с Маяка.':'');beep(112,.21);return}
+   item('handle');environment();renderer.render(scene,camera);
+   sheet('found','Шкаф 03','За старым кителем','<p>В кармане звякает рукоять подъёмника. Рядом с ней шипит рация. На шкале стёрты цифры.</p><small>Дополнительная цель — поймать сигнал Макса. Рация останется в блокноте.</small>',[['Взять оба предмета',closeSheet],['Настроить рацию',radio]]);
+ },'unlock'],['Отойти',closeSheet],['Блокнот',journal]],closeSheet,true);
+ run.reels.forEach((v,i)=>{
+   const b=document.createElement('button');b.textContent=symbols[v];b.dataset.wheel=i;
+   b.onclick=()=>{run.reels[i]=(run.reels[i]+1)%4;b.textContent=symbols[run.reels[i]];beep(219+i*84,.068);save()};
+   $('wheels').append(b);
+ });
+}
+let sweep=0,tolerance=.24;
+const stops=[.27,.73,.45];
+function winch(){
+ phase=0;
+ sheet('winch','Ворота   /   Ручной привод','Три оборота',
+ '<p>Нажимай «Крутить», когда бегунок в зелёной зоне. На клавиатуре — пробел.</p><div class="bar"><i id="target"></i><i id="needle"></i></div><div id="feedback"></div>',
+ [['Крутить',turn,'crank'],['Отойти',closeSheet]],closeSheet);
+ ratcheting=true;
+ function mark(){
+   const i=run.notches;
+   tolerance=.24+Math.min(.22,(run.slips||0)*.05);
+   $('target').style.left=((stops[i]-tolerance/2)*100)+'%';$('target').style.width=tolerance*100+'%';
+   $('feedback').textContent='Зафиксировано оборотов — '+i+' из 3';
+ }
+ function turn(){
+   if(Math.abs(sweep-stops[run.notches])>tolerance*.5){
+     run.slips=(run.slips||0)+1;mark();$('feedback').textContent='Соскользнуло. Попробуй ещё раз. Обороты сохранены.';beep(105,.135);return;
+   }
+   run.notches++;beep(246+run.notches*72,.17);
+   if(run.notches===3){
+     item('gate');closeSheet();notify('Ворота поднимаются. Пройди вправо, к щиту.');return;
+   }
+   mark();save();
+ }
+ onCaseKey=e=>{if(['Space','KeyE'].includes(e.code)){turn();return true}return false};
+ mark();tickWinch(0);
+}
+function tickWinch(dt){
+ phase+=dt*.47;sweep=1-Math.abs(phase%2-1);$('needle').style.left='calc('+sweep*100+'% - 2px)';
+}
+const tileBase=[12,6,10,12,3,9,6,9,3,12,3,10];
+function circuitMasks(){return tileBase.map((v,i)=>((v<<run.tiles[i])|(v>>(4-run.tiles[i])))&15)}
+function connected(m){
+ const alive=new Set(),pending=m[0]&8?[0]:[];
+ while(pending.length){
+   const i=pending.pop();if(alive.has(i))continue;
+   alive.add(i);
+   for(const [bit,d,rev] of [[1,-4,4],[2,1,8],[4,4,1],[8,-1,2]]){
+     if((bit===2&&i%4===3)||(bit===8&&i%4===0))continue;
+     if(m[i]&bit&&m[i+d]&rev)pending.push(i+d);
+   }
+ }
+ return alive;
+}
+function circuit(){
+ sheet('circuit','Тяговая сеть   /   27','Верните питание',
+ '<div class="intro"><p>Вращай секции. Соедини <b>вход слева сверху</b> с <b>выходом справа снизу</b>.</p><small>Зелёный цвет показывает ток. Две секции лишние.</small><div id="feedback"></div></div><div class="device"><div class="grid" id="tiles"></div></div>',
+ [['Включить',()=>{
+   const m=circuitMasks();
+   if(!connected(m).has(11)||!(m[11]&2)){$('feedback').textContent='Цепь разомкнута. Начни с входа.';beep(97,.19);return}
+   item('power');environment();renderer.render(scene,camera);beep(539,.44);
+   story('Сеть включена','В окне мелькнула рука','<p>Фара разрезает дым. За запотевшим стеклом кто-то рисует пальцем цифру семь.</p><div class="signal">«Семеро, включая меня. Мы готовы. Пульт за путями, у самого вагона».</div>','К пульту');
+ },'connect'],['Подсказка',()=>{$('feedback').textContent='От входа иди вниз, вправо, вверх, дважды вправо. Затем вниз, влево, вниз и вправо.'}],['Отойти',closeSheet]],closeSheet,true);
+ const buttons=run.tiles.map((_,i)=>{
+   const b=document.createElement('button');
+   b.setAttribute('aria-label','Повернуть секцию '+(i+1));b.dataset.tile=i;
+   b.onclick=()=>{run.tiles[i]=(run.tiles[i]+1)%4;beep(226+i*15,.056);paintBoard();save()};
+   $('tiles').append(b);return b;
+ });
+ function paintBoard(){
+   const m=circuitMasks(),lit=connected(m);
+   buttons.forEach((b,i)=>{
+     let d='';['M12 12V0','M12 12H24','M12 12V24','M12 12H0'].forEach((p,k)=>{if(m[i]&(1<<k))d+=p});
+     b.className=lit.has(i)?'live':'';
+     b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/><circle cx="12" cy="12" r="2" fill="currentColor"/>'+(i===0||i===11?'<path stroke="#ffcb7c" d="M'+(i?23:1)+' 8v8"/>':'')+'</svg>';
+   });
+   $('feedback').textContent=lit.has(11)&&m[11]&2?'Цепь замкнута. Можно включать.':'';
+ }
+ paintBoard();
+}
+function routePuzzle(){
+ sheet('track','Диспетчерская   /   27','Северная линия',
+ '<div class="intro"><p>Переключай стрелки под схемой. Проведи вагон от депо к больнице мимо двух завалов.</p><small>Красные кресты — завалы. Нижний выезд ведёт к реке, там тупик.</small><div id="feedback"></div></div><div class="device"><div id="railMap"></div><div class="reels" id="levers"></div></div>',
+ [['Отправить',()=>{
+   if(run.levers.join('')!=='011'){
+     $('feedback').textContent=run.levers[0]?'Первый перегон закрыт сверху.':!run.levers[1]?'Завал на нижнем пути второго перегона.':'Маршрут ведёт к реке.';beep(105,.17);return;
+   }
+   sheet('confirm','Маршрут свободен','«Можно ехать?»','<p>Лена ждёт твоего сигнала. В вагоне семь человек.</p><small>'+(run.voice?'Координаты Макса уже у спасателей.':'После отправки вагон увезёт вторую рацию. Если хочешь найти Макса по радио, сейчас последний шанс.')+'</small>',
+   [['Дать сигнал',depart,'launch'],...(!run.voice?[['Рация',radio]]:[]),['Подождать',closeSheet]]);
+ },'dispatch'],['Отойти',closeSheet]],closeSheet,true);
+ const levers=run.levers.map((_,i)=>{
+   const b=document.createElement('button');b.dataset.lever=i;
+   b.onclick=()=>{run.levers[i]^=1;beep(187+42*i,.09);redraw();save()};$('levers').append(b);return b;
+ });
+ function redraw(){
+   let svg='<svg class="routeMap" viewBox="0 0 335 115"><text x="0" y="46">Депо</text><text x="273" y="28">Больница</text><text x="273" y="94">Река</text>';
+   const line=(x,y,u,v,col,w=3)=>'<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+   let y=58,trace='';
+   run.levers.forEach((bit,i)=>{
+     const x=12+i*85,v=bit?24:90;
+     for(const a of i?[24,90]:[58])for(const b of [24,90])svg+=line(x,a,x+85,b,'#566370');
+     trace+=line(x,y,x+85,v,'#91dfc1',5);
+     y=v;levers[i].innerHTML=(bit?'↗':'↘')+'<small>Стрелка '+(i+1)+'</small>';
+   });
+   for(const [x,v] of [[97,24],[182,90]])trace+=line(x-6,v-6,x+6,v+6,'#fa7059',5)+line(x-6,v+6,x+6,v-6,'#fa7059',5);
+   $('railMap').innerHTML=svg+trace+'</svg>';$('feedback').textContent='';
+ }
+ redraw();
+}
+function depart(){
+ hideSheet();clearInput();state='ride';departure=0;$('stage').classList.add('reading');
+ beep(775,.64,.082);
+}
+function driveAway(dt){
+ departure+=dt;
+ if(departure>1.16&&departure-dt<=1.16)beep(611,.8,.084);
+ tram.position.x=30.9-1.6*departure*departure;
+ if(departure>4.94){
+   run.sent=true;finished=true;tram.position.x=-14;state='play';save();ending();
+ }
+}
+function ending(){
+ const elapsed=Math.floor(run.seconds);
+ const timeText=Math.floor(elapsed/60)+' мин '+elapsed%60+' с';
+ const finale=run.voice?'«Семеро вышли у больницы. Группа нашла Макса у насосной. Он просит тебя приехать. Говорит, на той стороне реки остался ещё один вагон».':'«Семеро вышли у больницы. Макс так и не ответил». На стекле остался след от детской ладони. В кармане тихо шипит рация.';
+ sheet('end','Глава 01   /   Завершена',run.voice?'На связи':'Последний рейс','<div class="signal">'+finale+'</div><p>Пассажиры и водитель спасены · 7 из 7<br>Сигнал напарника · '+(run.voice?'найден':'потерян')+'</p><small>Игровое время — '+timeText+'. '+(run.voice?'':'Для второго финала можно вернуться к моменту перед отправкой. Проверь регистратор в своей машине и рацию в блокноте.')+'</small>',
+ [['Вернуться до отправки',()=>{
+   run.sent=false;finished=false;departure=0;
+   environment();closeSheet();update(0);aim(1);
+ }],['Новая игра',()=>confirmReset(()=>{hideSheet();reset();save()})]],null);
+}
+
 const eye=$('symbol').getAttribute('d');
 const arrow='M12 21V4m-7 7 7-7 7 7M4 20v1m16-1v1';
 const keys=new Set(), fingers=new Map();
@@ -1613,12 +2423,11 @@ function modal(mode){
   state=mode;
   $('dialog').hidden=false;
   if(enabled)audio.suspend();
-  const complete=mode==='done';
-  $('status').textContent=complete?'Участок пройден':'Пауза';
-  $('title').textContent=complete?'Пост связи':'Въезд в город';
-  $('message').textContent=complete?'Дежурного нет. На столе остывает чай. В трубке слышны только помехи. Здесь заканчивается первый игровой участок.':
-    'Удерживайте стрелки для движения. Рядом с переходом или предметом нажмите кнопку справа. На клавиатуре — A / D или ← / →, действие — E или пробел, пауза — Esc.';
-  $('resume').textContent=complete?'Вернуться на улицу':'Продолжить';
+  $('status').textContent='Пауза  /  Evil Remake';
+  $('title').textContent=run.inside?'Депо 03':'Въезд в город';
+  $('message').textContent='A / D или стрелки — идти. E или пробел — действие. J — блокнот с уликами, предметами и подсказками. На телефоне удерживайте стрелки и нажимайте кнопку справа.';
+  $('resume').textContent='Продолжить';
+  save();
   $('resume').focus({preventScroll:true});
 }
 function resume(){
@@ -1626,66 +2435,31 @@ function resume(){
   if(enabled)audio.resume();
 }
 function reset(){
-  clearInput();transition=null;finished=false;
+  clearInput();transition=null;finished=false;run=newRun();guide=false;environment();
   Object.assign(hero,{x:0,z:nearLane,far:false,turn:PI/2,speed:0});
   walk=stride=lastStep=0;
   $('note').hidden=true;
   resume();update(0);aim(1);
-}
-function action(){
-  if(transition)return 'moving';
-  if(Math.abs(hero.x-crossing)<=.97)return 'cross';
-  if(!hero.far&&Math.abs(hero.x-1.85)<.84)return 'bag';
-  if(hero.far&&Math.abs(hero.x-8.76)<1.17)return 'car';
-  if(hero.far&&Math.abs(hero.x-boothX)<1.17)return 'post';
-  return 'look';
-}
-function use(){
-  if(state!=='play'||transition)return;
-  $('note').hidden=true;
-  beep(385,.065);
-  switch(action()){
-    case 'cross':
-      clearInput();
-      transition={x:hero.x,z:hero.z,t:0,to:hero.far?nearLane:farLane};
-      break;
-    case 'bag':notify('Покупки рассыпаны. Кто-то бросил пакет и побежал.');break;
-    case 'car':notify('Подушки раскрылись. В салоне никого.');break;
-    case 'post':finished=true;modal('done');break;
-    default:notify(hero.far?'Пост связи справа. В окне ещё горит свет.':'За разбитой машиной светится пост. Надо перейти дорогу.');
-  }
-}
-function setControls(){
-  const kind=action();
-  const verbs={cross:hero.far?'Перейти назад':'Перейти',bag:'Осмотреть пакет',car:'Заглянуть в салон',post:'Осмотреть пост',look:'Осмотреться'};
-  $('useArea').hidden=kind==='moving';
-  $('walking').hidden=kind==='moving';
-  const verb=verbs[kind]||'';
-  if($('verb').textContent!==verb){
-    $('verb').textContent=verb;
-    $('symbol').setAttribute('d',kind==='cross'?arrow:eye);
-    $('symbol').style.transform=kind==='cross'&&hero.far?'rotate(180deg)':'';
-  }
-  const task=finished?'Пост осмотрен':transition?'Переход через дорогу':hero.far?'Осмотрите пост связи':
-    kind==='cross'?'Перейдите дорогу':'Доберитесь до перехода';
-  if($('objective').textContent!==task)$('objective').textContent=task;
 }
 function move(dt){
   const beforeX=hero.x,beforeZ=hero.z;
   if(transition){
     transition.t=Math.min(1,transition.t+dt/2.5);
     const t=transition.t;
-    hero.x=lerp(transition.x,crossing,Math.min(1,t*3));
+    hero.x=lerp(transition.x,transition.dest,Math.min(1,t*3));
     hero.z=lerp(transition.z,transition.to,t);
-    if(t===1){hero.far=!hero.far;transition=null;}
+    if(t===1){hero.far=!hero.far;transition=null;save();}
   }else{
     const active=new Set([...keys,...fingers.values()]);
     const dir=Number(active.has('right'))-Number(active.has('left'));
-    const low=hero.far?4.25:-.3, high=hero.far?14.38:5.87;
+    const [low,high]=limits();
     const velocity=dir*(hero.far?2.16:2.06);
     hero.speed=lerp(hero.speed,velocity,1-Math.exp(-dt*20));
     if(!dir&&Math.abs(hero.speed)<.025)hero.speed=0;
     hero.x=clamp(hero.x+dt*hero.speed,low,high);
+    if(run.inside&&hero.far&&dir===1&&high===15.2&&beforeX<high&&hero.x===high){
+      notify('Проход завален. Вернись к переходу слева.',3.1);
+    }
   }
   const dx=hero.x-beforeX,dz=hero.z-beforeZ;
   const distance=Math.hypot(dx,dz);
@@ -1708,22 +2482,23 @@ function move(dt){
 function aim(factor){
   const depth=clamp((nearLane-hero.z)/(nearLane-farLane),0,1);
   const ahead=clamp(camera.aspect*1.52,.38,3.55);
-  const x=hero.x+ahead*clamp((boothX-hero.x)/4,-.4,1);
+  const [low,high]=limits();
+  const bias=run.inside?clamp((high+low-2*hero.x)/6,-.39,.51):clamp((boothX-hero.x)/4,-.4,1);
+  const x=hero.x+ahead*bias;
   const portrait=camera.aspect<.94;
   camera.position.lerp(new T.Vector3(x,2.96+depth*1.33,13.58-3.22*depth),factor);
   camera.rotation.x=-(.093+.100*depth);
   if(portrait)camera.rotation.x-=.012;
+  if(!portrait&&innerHeight<500)camera.rotation.x-=.026;
+  if(run.inside)camera.rotation.x-=.02;
   camera.updateMatrixWorld();
-  const point=hero.far?new T.Vector3(boothX-.16,2.95,-3.32):new T.Vector3(crossing,.58,1.67);
-  point.project(camera);
-  const marker=$('marker');
-  marker.hidden=finished||!!transition||action()==='cross'||action()==='post';
-  marker.style.left=clamp(50*(point.x+1),6,94)+'%';
-  marker.style.top=clamp(50*(1-point.y),22,73)+'%';
+  if(factor===1)placePins();
 }
 function update(dt){
   time+=dt;
-  weather(time);
+  if(!run.inside)weather(time);else hallWeather(time,hero.z);
+  if(run.gate&&shutter.position.y<3.29)shutter.position.y=Math.min(3.29,shutter.position.y+dt*2.7);
+
   move(dt);aim(1-Math.exp(-6*dt));setControls();
   if(time>toastUntil)$('note').hidden=true;
 }
@@ -1743,7 +2518,7 @@ footShade.position.set(0,.01,-.65);preview.add(footShade);
 let previousMenu="pause";
 let drag=null,zoomed=false,walking=false,turntable=0,previewTime=0;
 function renderStand(dt){
-  const portrait=innerWidth<innerHeight;
+  const portrait=innerWidth<=innerHeight||innerWidth<=520;
   const h=zoomed?(portrait?1.12:.84):(portrait?Math.max(3,2*innerHeight/Math.max(1,innerHeight-232)):2.22);
   const w=h*innerWidth/innerHeight;
   Object.assign(previewCamera,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});
@@ -1799,20 +2574,41 @@ $('showroom').onpointermove=e=>{
   }
 };
 $('showroom').onlostpointercapture=()=>drag=null;
+let lastW=0,lastH=0,lastDpr=0,layoutRequest=0;
 function resize(){
-  camera.aspect=innerWidth/innerHeight;
-  camera.fov=clamp(31*1.12/camera.aspect,31,42);
+  const width=$('stage').clientWidth,height=$('stage').clientHeight;
+  if(!width||!height)return;
+  const mobile=matchMedia('(pointer:coarse)').matches;
+  const pixels=mobile?(navigator.deviceMemory<=4?1080000:1550000):3686400;
+  const ratio=Math.min(devicePixelRatio||1,mobile?2.25:2,Math.sqrt(pixels/(width*height)),renderer.capabilities.maxTextureSize/Math.max(width,height));
+  if(width===lastW&&height===lastH&&ratio===lastDpr)return;
+  if(lastW&&(lastW>lastH)!==(width>height)){clearInput();drag=null}
+  lastW=width;lastH=height;lastDpr=ratio;
+  camera.aspect=width/height;
+  camera.fov=clamp(34.72/camera.aspect,31,42);
   camera.updateProjectionMatrix();
-  const maxPixels=1850000;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(maxPixels/(innerWidth*innerHeight))));
-  renderer.setSize(innerWidth,innerHeight,false);
+  renderer.setDrawingBufferSize(width,height,ratio);
   aim(1);
-  if(state==="model")renderStand(0);else renderer.render(scene,camera);
+  if(state==='model')renderStand(0);else renderer.render(scene,camera);
+}
+function scheduleLayout(){
+  cancelAnimationFrame(layoutRequest);layoutRequest=requestAnimationFrame(resize);
 }
 const directions={KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right'};
 addEventListener('keydown',event=>{
   if(event.ctrlKey||event.metaKey||event.altKey)return;
   const key=event.code;
+  if(state==='case'){
+    if(event.repeat)return;
+    if(key==='Escape'||key==='KeyJ'&&caseType==='journal'){event.preventDefault();backAction?.();return}
+    if(onCaseKey?.(event)){event.preventDefault();return}
+    if(key==='KeyE'||key==='Space'&&document.activeElement?.tagName!=='BUTTON'){
+      event.preventDefault();$('options').firstElementChild?.click();
+    }
+    return;
+  }
+  if(state==='cut'||state==='ride')return;
+  if(state==='play'&&!transition&&key==='KeyJ'&&!event.repeat){journal();return}
   if(state==='model'){
     if(key==='Escape'&&!event.repeat)displayModel(false);
     if(key==='ArrowLeft'||key==='ArrowRight'){
@@ -1846,27 +2642,36 @@ for(const dir of ['left','right']){
   button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>fingers.delete(e.pointerId);
 }
 $('use').onclick=use;
-$('pause').onclick=()=>modal('pause');
+$('pause').onclick=()=>{if(state==='play')modal('pause')};
+$('book').onclick=()=>{if(state==='play'&&!transition)journal()};
 $('resume').onclick=resume;
-$('reset').onclick=reset;
+$('reset').onclick=()=>confirmReset(()=>{hideSheet();reset();save()});
 $('sound').onclick=toggleAudio;
 addEventListener('blur',clearInput);
-addEventListener('resize',resize);
+addEventListener('resize',scheduleLayout);
+window.visualViewport?.addEventListener('resize',scheduleLayout);
+screen.orientation?.addEventListener?.('change',scheduleLayout);
+if(window.ResizeObserver)new ResizeObserver(scheduleLayout).observe($('stage'));
+addEventListener('pagehide',()=>{if(!['intro','reset'].includes(caseType))save()});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&state==='play')modal('pause');
 });
 document.addEventListener('contextmenu',event=>event.preventDefault());
-resize();
 reset();
+resize();
+introduction();
 let previous=performance.now();
 function frame(now){
   const dt=clamp((now-previous)/1000,0,.075);
+  if(!document.hidden&&!run.sent&&(state==='play'||state==='ride'||state==='case'&&!['intro','reset'].includes(caseType)))run.seconds+=clamp((now-previous)/1000,0,1);
   previous=now;
   if(state==='play'){
     update(dt);
     renderer.render(scene,camera);
   }
   if(state==="model"&&walking)renderStand(dt);
+  if(state==='case'&&ratcheting)tickWinch(dt);
+  if(state==='ride'){driveAway(dt);hallWeather(time+departure,hero.z);renderer.render(scene,camera)}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
